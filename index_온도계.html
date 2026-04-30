@@ -72,23 +72,35 @@
     100% { transform: translate(0, -115vh) rotate(0deg); opacity: 0; }
   }
 
-  /* ===== 메인 (좌: 온도계 / 우: 타이틀 + 기부처) ===== */
+  /* ===== 메인 (상: 타이틀 / 하: 온도계 + 인물) ===== */
   .stage {
     position: relative;
     width: 100%;
     height: 100%;
     display: flex;
+    flex-direction: column;
     align-items: center;
-    justify-content: center;
-    gap: 4vw;
-    padding: 2vh 5vw 16vh;
+    justify-content: flex-start;
+    gap: 2vh;
+    padding: 3vh 4vw 14vh;
     z-index: 4;
   }
 
+  .main-row {
+    flex: 1 1 auto;
+    width: 100%;
+    max-width: 640px;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    gap: 2vw;
+    min-height: 0;
+  }
+
   .thermo-col {
-    flex: 0 0 36%;
+    flex: 0 0 42%;
     height: 100%;
-    max-height: 80vh;
+    max-height: 62vh;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -101,6 +113,27 @@
     cursor: pointer;
     overflow: visible;
     filter: drop-shadow(0 14px 30px rgba(255, 70, 119, 0.28));
+  }
+
+  .person-col {
+    flex: 0 0 52%;
+    height: 100%;
+    max-height: 62vh;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    position: relative;
+  }
+  .person-img {
+    max-height: 100%;
+    max-width: 100%;
+    width: auto;
+    height: auto;
+    object-fit: contain;
+    display: block;
+    -webkit-user-drag: none;
+    user-select: none;
+    pointer-events: none;
   }
 
   .heart-bounce { transform-origin: 50% 86%; }
@@ -121,27 +154,31 @@
   }
 
   .text-col {
-    flex: 1;
-    max-width: 56%;
+    flex: 0 0 auto;
+    width: 100%;
+    max-width: 480px;
     display: flex;
     flex-direction: column;
-    align-items: flex-start;
+    align-items: center;
     justify-content: center;
-    gap: 2.5vh;
-    z-index: 4;
+    text-align: center;
+    gap: 1.6vh;
+    z-index: 5;
   }
   .title-img {
-    width: 100%;
-    max-width: 380px;
-    height: auto;
-    display: block;
-    filter: drop-shadow(0 4px 14px rgba(255, 70, 119, 0.22));
-  }
-  .donor-img {
-    width: 90%;
+    width: 78%;
     max-width: 320px;
     height: auto;
     display: block;
+    margin: 0 auto;
+    filter: drop-shadow(0 4px 14px rgba(255, 70, 119, 0.22));
+  }
+  .donor-img {
+    width: 64%;
+    max-width: 260px;
+    height: auto;
+    display: block;
+    margin: 0 auto;
   }
 
   /* ===== 하단 데코 (자산추가 + 자산 1) ===== */
@@ -173,23 +210,26 @@
     display: block;
   }
 
-  /* ===== 말풍선 ===== */
+  /* ===== 말풍선 (인물 이미지 우상단 영역) ===== */
   .bubbles {
     position: fixed;
-    inset: 0;
+    top: 22vh;
+    right: 0;
+    width: 56vw;
+    height: 32vh;
     pointer-events: none;
     z-index: 8;
-    overflow: hidden;
+    overflow: visible;
   }
   .bubble {
     position: absolute;
-    width: clamp(140px, 36vw, 240px);
+    width: clamp(110px, 28vw, 200px);
     pointer-events: none;
     will-change: transform, opacity;
     opacity: 0;
     animation: bubblePop 2.2s ease-out forwards;
     --dx: 0px;
-    --dy: -100px;
+    --dy: -80px;
     --rot: 0deg;
   }
   .bubble img {
@@ -316,8 +356,16 @@
 <!-- 떠다니는 하트 -->
 <div class="bg-hearts" id="bgHearts"></div>
 
-<!-- 메인 (좌: 온도계, 우: 타이틀 + 기부처) -->
+<!-- 메인 (상: 타이틀 + 기부처, 하: 온도계 + 인물) -->
 <main class="stage" id="tap-area">
+  <!-- 상: 타이틀 + 기부처 -->
+  <div class="text-col">
+    <img class="title-img" src="추가필요자료/love_title.svg" alt="사랑의 온도계" />
+    <img class="donor-img" src="추가필요자료/자산 3.svg" alt="기부처 | 서울시립어린이병원" />
+  </div>
+
+  <!-- 하: 온도계 + 인물 -->
+  <div class="main-row">
   <!-- 좌: 온도계 -->
   <div class="thermo-col">
     <svg class="thermo-svg" id="thermoSvg" viewBox="0 0 356.22 1260.24" preserveAspectRatio="xMidYMid meet">
@@ -360,10 +408,10 @@
     </svg>
   </div>
 
-  <!-- 우: 타이틀 + 기부처 -->
-  <div class="text-col">
-    <img class="title-img" src="추가필요자료/love_title.svg" alt="사랑의 온도계" />
-    <img class="donor-img" src="추가필요자료/자산 3.svg" alt="기부처 | 서울시립어린이병원" />
+  <!-- 우: 인물 이미지 (이상훈TV) -->
+  <div class="person-col">
+    <img class="person-img" src="추가필요자료/person_leesanghoon.png" alt="이상훈TV" />
+  </div>
   </div>
 </main>
 
@@ -460,13 +508,14 @@
     const bubble = document.createElement('div');
     bubble.className = 'bubble';
 
-    const xPct = 8 + Math.random() * 78;
-    const yPct = 18 + Math.random() * 58;
+    // 인물 우상단 영역(.bubbles 컨테이너) 안에서 랜덤 분포
+    const xPct = 15 + Math.random() * 70;
+    const yPct = 10 + Math.random() * 70;
     bubble.style.left = xPct + '%';
     bubble.style.top  = yPct + '%';
 
-    const dx = (Math.random() - 0.5) * 100;
-    const dy = -90 - Math.random() * 80;
+    const dx = (Math.random() - 0.5) * 70;
+    const dy = -70 - Math.random() * 60;
     const rot = (Math.random() - 0.5) * 16;
     bubble.style.setProperty('--dx', dx + 'px');
     bubble.style.setProperty('--dy', dy + 'px');

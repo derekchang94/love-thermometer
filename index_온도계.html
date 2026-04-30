@@ -115,20 +115,23 @@
   }
 
   .person-col {
-    flex: 1 1 auto;
-    min-height: 0;
+    position: fixed;
+    right: 0;
+    bottom: 0;
+    width: min(64vw, 420px);
+    height: min(78vh, 720px);
     display: flex;
     align-items: flex-end;
-    justify-content: center;
-    position: relative;
+    justify-content: flex-end;
+    z-index: 3;
+    pointer-events: none;
   }
   .person-img {
-    max-height: 100%;
-    max-width: 100%;
+    height: 100%;
     width: auto;
-    height: auto;
+    max-width: 100%;
     object-fit: contain;
-    object-position: center bottom;
+    object-position: right bottom;
     display: block;
     -webkit-user-drag: none;
     user-select: none;
@@ -185,7 +188,7 @@
     transform: translateX(-50%);
     width: min(100%, 720px);
     pointer-events: none;
-    z-index: 2;
+    z-index: 5;
     line-height: 0;
   }
   .bottom-deco .banner-stage {

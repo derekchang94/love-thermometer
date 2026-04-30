@@ -1,0 +1,547 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+<meta name="theme-color" content="#ffffff" />
+<title>사랑의 온도계 — WYYYES</title>
+<style>
+  :root {
+    --vh: 1vh;
+    --pink: #ff4677;
+    --pink-light: #ff7a98;
+    --pink-deep: #e63566;
+    --peach: #ffb87b;
+    --border: #f25676;
+    --ink: #02081a;
+    --ink-soft: rgba(2, 8, 26, 0.55);
+    --paper: #ffffff;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+  html, body {
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    font-family: 'Pretendard', 'Apple SD Gothic Neo', 'Noto Sans KR', sans-serif;
+    color: var(--ink);
+    -webkit-font-smoothing: antialiased;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  body {
+    height: calc(var(--vh, 1vh) * 100);
+    background:
+      linear-gradient(180deg,
+        rgba(255, 184, 123, 0) 41%,
+        rgba(255, 150, 196, 0.22) 100%),
+      #ffffff;
+    position: relative;
+    padding-top: env(safe-area-inset-top);
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+
+  /* ===== 배경 떠다니는 하트 ===== */
+  .bg-hearts {
+    position: fixed;
+    inset: 0;
+    overflow: hidden;
+    pointer-events: none;
+    z-index: 1;
+  }
+  .bg-heart {
+    position: absolute;
+    bottom: -120px;
+    width: var(--size, 60px);
+    height: auto;
+    opacity: 0;
+    will-change: transform, opacity;
+    animation: floatBgHeart var(--duration, 14s) linear infinite;
+    animation-delay: var(--delay, 0s);
+  }
+  .bg-heart svg { width: 100%; height: auto; display: block; }
+  @keyframes floatBgHeart {
+    0%   { transform: translate(0, 0) rotate(0deg); opacity: 0; }
+    8%   { opacity: 1; }
+    25%  { transform: translate(15px, -30vh) rotate(15deg); }
+    50%  { transform: translate(-12px, -55vh) rotate(-12deg); }
+    75%  { transform: translate(20px, -85vh) rotate(20deg); }
+    92%  { opacity: 1; }
+    100% { transform: translate(0, -115vh) rotate(0deg); opacity: 0; }
+  }
+
+  /* ===== 메인 (좌: 온도계 / 우: 타이틀 + 기부처) ===== */
+  .stage {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4vw;
+    padding: 2vh 5vw 16vh;
+    z-index: 4;
+  }
+
+  .thermo-col {
+    flex: 0 0 36%;
+    height: 100%;
+    max-height: 80vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+  }
+  .thermo-svg {
+    height: 100%;
+    width: auto;
+    max-width: 100%;
+    cursor: pointer;
+    overflow: visible;
+    filter: drop-shadow(0 14px 30px rgba(255, 70, 119, 0.28));
+  }
+
+  .heart-bounce { transform-origin: 50% 86%; }
+  .heart-bounce.bouncing { animation: heartBounce 0.5s ease-out; }
+  @keyframes heartBounce {
+    0%   { transform: scale(1); }
+    30%  { transform: scale(1.04, 0.97); }
+    60%  { transform: scale(0.98, 1.02); }
+    100% { transform: scale(1); }
+  }
+
+  body.complete .thermo-svg {
+    animation: completeGlow 1.6s ease-in-out infinite;
+  }
+  @keyframes completeGlow {
+    0%, 100% { filter: drop-shadow(0 14px 30px rgba(255, 70, 119, 0.28)); }
+    50%      { filter: drop-shadow(0 14px 50px rgba(255, 70, 119, 0.7)); }
+  }
+
+  .text-col {
+    flex: 1;
+    max-width: 56%;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: center;
+    gap: 2.5vh;
+    z-index: 4;
+  }
+  .title-img {
+    width: 100%;
+    max-width: 380px;
+    height: auto;
+    display: block;
+    filter: drop-shadow(0 4px 14px rgba(255, 70, 119, 0.22));
+  }
+  .donor-img {
+    width: 90%;
+    max-width: 320px;
+    height: auto;
+    display: block;
+  }
+
+  /* ===== 하단 데코 (자산추가 + 자산 1) ===== */
+  .bottom-deco {
+    position: fixed;
+    left: 50%;
+    bottom: 0;
+    transform: translateX(-50%);
+    width: min(100%, 720px);
+    pointer-events: none;
+    z-index: 2;
+    line-height: 0;
+  }
+  .bottom-deco .banner-stage {
+    position: relative;
+    width: 100%;
+    line-height: 0;
+  }
+  .bottom-deco .banner-wave {
+    width: 100%;
+    display: block;
+  }
+  .bottom-deco .banner-text-1 {
+    position: absolute;
+    bottom: 28%;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 60%;
+    display: block;
+  }
+
+  /* ===== 말풍선 ===== */
+  .bubbles {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 8;
+    overflow: hidden;
+  }
+  .bubble {
+    position: absolute;
+    width: clamp(140px, 36vw, 240px);
+    pointer-events: none;
+    will-change: transform, opacity;
+    opacity: 0;
+    animation: bubblePop 2.2s ease-out forwards;
+    --dx: 0px;
+    --dy: -100px;
+    --rot: 0deg;
+  }
+  .bubble img {
+    width: 100%;
+    height: auto;
+    display: block;
+    filter: drop-shadow(0 6px 14px rgba(2, 8, 26, 0.22));
+  }
+  @keyframes bubblePop {
+    0%   { opacity: 0; transform: translate(-50%, 30px) scale(0.4) rotate(-12deg); }
+    18%  { opacity: 1; transform: translate(-50%, 0) scale(1.12) rotate(4deg); }
+    35%  { transform: translate(-50%, -10px) scale(1) rotate(-2deg); }
+    70%  { opacity: 1; transform: translate(calc(-50% + var(--dx)), calc(var(--dy) * 0.8)) scale(1) rotate(var(--rot)); }
+    100% { opacity: 0; transform: translate(calc(-50% + var(--dx)), var(--dy)) scale(0.92) rotate(var(--rot)); }
+  }
+
+  /* ===== 단축키 ===== */
+  .help-toggle {
+    position: fixed;
+    left: calc(3vw + env(safe-area-inset-left));
+    bottom: calc(2vh + env(safe-area-inset-bottom));
+    background: rgba(255, 255, 255, 0.4);
+    backdrop-filter: blur(6px);
+    border: 1px solid rgba(2, 8, 26, 0.12);
+    color: var(--ink);
+    font-family: inherit;
+    font-weight: 600;
+    font-size: clamp(0.65rem, 2.4vw, 0.8rem);
+    padding: 0.45rem 0.9rem;
+    border-radius: 999px;
+    cursor: pointer;
+    z-index: 9;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    opacity: 0.1;
+    transition: opacity 0.25s ease, background 0.25s ease, box-shadow 0.25s ease;
+  }
+  .help-toggle:hover, .help-toggle:focus, .help-toggle:active,
+  body.help-open .help-toggle {
+    opacity: 1;
+    background: rgba(255, 255, 255, 0.95);
+    box-shadow: 0 4px 14px rgba(2, 8, 26, 0.12);
+  }
+  .help-toggle .arrow { display: inline-block; transition: transform 0.3s ease; font-size: 0.7em; }
+  body.help-open .help-toggle .arrow { transform: rotate(180deg); }
+
+  .help {
+    position: fixed;
+    left: calc(3vw + env(safe-area-inset-left));
+    bottom: calc(2vh + env(safe-area-inset-bottom));
+    transform: translateY(calc(100% + 4vh));
+    transform-origin: bottom left;
+    display: flex;
+    flex-direction: column;
+    gap: 0.45rem;
+    background: rgba(255, 255, 255, 0.97);
+    border: 1px solid rgba(2, 8, 26, 0.12);
+    padding: 1rem 1.2rem;
+    border-radius: 1rem;
+    font-size: clamp(0.72rem, 2.6vw, 0.85rem);
+    color: var(--ink-soft);
+    box-shadow: 0 12px 30px rgba(2, 8, 26, 0.15);
+    transition: transform 0.35s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.25s ease;
+    backdrop-filter: blur(10px);
+    opacity: 0;
+    pointer-events: none;
+    z-index: 9;
+    max-width: 70vw;
+  }
+  body.help-open .help {
+    transform: translateY(calc(-100% - 0.6rem));
+    opacity: 1;
+    pointer-events: auto;
+  }
+  .help kbd {
+    display: inline-block;
+    background: var(--ink);
+    color: #fff;
+    border-radius: 0.4rem;
+    padding: 0.18rem 0.5rem;
+    font-family: inherit;
+    font-weight: 700;
+    margin: 0 0.15rem;
+    font-size: 0.85em;
+  }
+</style>
+</head>
+<body>
+
+<!-- 공유 SVG defs -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <linearGradient id="liquidGrad" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="1260">
+      <stop offset="0"    stop-color="#ff8aa3"/>
+      <stop offset="0.4"  stop-color="#ff4677"/>
+      <stop offset="0.78" stop-color="#e6002b"/>
+      <stop offset="1"    stop-color="#b3001f"/>
+    </linearGradient>
+    <linearGradient id="bgHeartGrad" x1="71.65" y1="136.52" x2="71.65" y2="0" gradientUnits="userSpaceOnUse">
+      <stop offset=".13" stop-color="#ff4677"/>
+      <stop offset=".45" stop-color="#ff7478"/>
+      <stop offset=".82" stop-color="#ffa57a"/>
+      <stop offset="1"   stop-color="#ffb87b"/>
+    </linearGradient>
+    <symbol id="bgHeartSym" viewBox="0 0 143.3 136.52">
+      <path d="M111.05.33c-2.31-.22-4.47-.33-6.49-.33-16.22,0-24,7.01-32.91,17.62C62.73,7.01,54.96,0,38.73,0c-2.03,0-4.18.11-6.49.33C18.21,1.71,1.98,14.56,0,39.19v8.19c1.84,23.58,19.63,52.65,71.64,89.13,52.02-36.48,69.81-65.56,71.66-89.13v-8.19C141.32,14.56,125.08,1.71,111.05.33Z" fill="url(#bgHeartGrad)" opacity="0.2"/>
+    </symbol>
+  </defs>
+</svg>
+
+<!-- 떠다니는 하트 -->
+<div class="bg-hearts" id="bgHearts"></div>
+
+<!-- 메인 (좌: 온도계, 우: 타이틀 + 기부처) -->
+<main class="stage" id="tap-area">
+  <!-- 좌: 온도계 -->
+  <div class="thermo-col">
+    <svg class="thermo-svg" id="thermoSvg" viewBox="0 0 356.22 1260.24" preserveAspectRatio="xMidYMid meet">
+      <defs>
+        <!-- love_color(2) 안쪽 path → love_main(2) 좌표계로 +25.5, +25.5 정렬 -->
+        <clipPath id="innerHeartClip">
+          <path transform="translate(25.5 25.5)"
+                d="M240.5,931.86V87.89C240.5,39.35,201.15,0,152.61,0h0c-48.54,0-87.89,39.35-87.89,87.89v843.97C25.57,959.48,0,1005.07,0,1056.63c0,84.29,68.33,152.61,152.61,152.61s152.61-68.33,152.61-152.61c0-51.56-25.57-97.14-64.72-124.77Z"/>
+        </clipPath>
+      </defs>
+
+      <g class="heart-bounce" id="heartBounce">
+        <!-- love_main(2) 흰 온도계 -->
+        <path fill="#ffffff" d="M288.5,946.19V113.39c0-60.87-49.52-110.39-110.39-110.39s-110.39,49.52-110.39,110.39v832.81c-40.73,33.13-64.72,83.1-64.72,135.93,0,96.56,78.55,175.11,175.11,175.11s175.11-78.55,175.11-175.11c0-52.83-23.99-102.8-64.72-135.93Z"/>
+
+        <!-- 분홍 → 빨강 액체 채움 -->
+        <g clip-path="url(#innerHeartClip)">
+          <g id="liquidGroup">
+            <g id="waveSlosh">
+              <path id="liquidPath"
+                    fill="url(#liquidGrad)"
+                    d="M -300 30 Q -200 0, -100 30 Q 0 60, 100 30 Q 200 0, 300 30 Q 400 60, 500 30 Q 600 0, 700 30 V 1500 H -300 Z"/>
+            </g>
+          </g>
+        </g>
+
+        <!-- 흰 눈금 (love_color2(2)) — 튜브 안쪽 우측 벽 -->
+        <g class="scale-ticks" transform="translate(218.86 279.09)">
+          <path fill="#ffffff" d="M3.79,0h47.16v7.58H3.79C1.7,7.58,0,5.88,0,3.79H0C0,1.7,1.7,0,3.79,0Z"/>
+          <path fill="#ffffff" d="M3.79,117.73h47.16v7.58H3.79C1.7,125.31,0,123.61,0,121.52H0C0,119.43,1.7,117.73,3.79,117.73Z"/>
+          <path fill="#ffffff" d="M3.79,235.46h47.16v7.58H3.79C1.7,243.04,0,241.34,0,239.25H0C0,237.16,1.7,235.46,3.79,235.46Z"/>
+          <path fill="#ffffff" d="M3.79,353.19h47.16v7.58H3.79C1.7,360.77,0,359.07,0,356.98H0C0,354.89,1.7,353.19,3.79,353.19Z"/>
+          <path fill="#ffffff" d="M3.79,470.93h47.16v7.58H3.79C1.7,478.5,0,476.8,0,474.71H0C0,472.62,1.7,470.93,3.79,470.93Z"/>
+          <path fill="#ffffff" d="M3.79,588.66h47.16v7.58H3.79C1.7,596.23,0,594.54,0,592.44H0C0,590.35,1.7,588.66,3.79,588.66Z"/>
+        </g>
+
+        <!-- love_main(2) 빨간 외곽 링 -->
+        <path fill="#f25676" d="M178.11,1260.24C79.9,1260.24,0,1180.34,0,1082.13,0,1028.76,23.57,978.79,64.72,944.77V113.39C64.72,50.87,115.59,0,178.11,0s113.39,50.87,113.39,113.39v831.39c41.15,34.01,64.72,83.99,64.72,137.35,0,98.21-79.9,178.11-178.11,178.11ZM178.11,6c-59.21,0-107.39,48.17-107.39,107.39v832.81c0,.9-.41,1.76-1.11,2.33-40.43,32.88-63.61,81.58-63.61,133.6,0,94.9,77.21,172.11,172.11,172.11s172.11-77.21,172.11-172.11c0-52.03-23.19-100.72-63.61-133.6-.7-.57-1.11-1.42-1.11-2.33V113.39c0-59.21-48.17-107.39-107.39-107.39Z"/>
+      </g>
+    </svg>
+  </div>
+
+  <!-- 우: 타이틀 + 기부처 -->
+  <div class="text-col">
+    <img class="title-img" src="추가필요자료/love_title.svg" alt="사랑의 온도계" />
+    <img class="donor-img" src="추가필요자료/자산 3.svg" alt="기부처 | 서울시립어린이병원" />
+  </div>
+</main>
+
+<!-- 하단 (wave + 협찬사 텍스트) -->
+<div class="bottom-deco">
+  <div class="banner-stage">
+    <img class="banner-wave" src="추가필요자료/자산추가.svg" alt="" />
+    <img class="banner-text-1" src="추가필요자료/자산 1.svg" alt="" />
+  </div>
+</div>
+
+<!-- 말풍선 -->
+<div class="bubbles" id="bubbleContainer"></div>
+
+<!-- 단축키 -->
+<div class="help" id="help">
+  <span><kbd>Space</kbd> / <kbd>↑</kbd> +1</span>
+  <span><kbd>Shift</kbd>+<kbd>↑</kbd> +10</span>
+  <span><kbd>↓</kbd> -1</span>
+  <span><kbd>R</kbd> 초기화</span>
+  <span><kbd>F</kbd> 전체화면</span>
+</div>
+<button class="help-toggle" id="helpToggle" aria-label="단축키 보기" aria-expanded="false">
+  <span>단축키</span><span class="arrow">▴</span>
+</button>
+
+<script>
+  const GOAL = 1000;
+  const INITIAL_COUNT = 200;
+  const STORAGE_KEY = 'wyyyes_thermometer_count_v3';
+  // love_main(2) viewBox(356.22 x 1260.24) 기준
+  const HEART_TOP = 25;
+  const HEART_BOTTOM = 1260;
+  const HEART_HEIGHT = HEART_BOTTOM - HEART_TOP;
+
+  const liquidGroup = document.getElementById('liquidGroup');
+  const waveSlosh   = document.getElementById('waveSlosh');
+  const heartBounce = document.getElementById('heartBounce');
+  const bubbleContainer = document.getElementById('bubbleContainer');
+  const bgHearts = document.getElementById('bgHearts');
+
+  let count = parseInt(localStorage.getItem(STORAGE_KEY) || String(INITIAL_COUNT), 10);
+  if (isNaN(count) || count < 0) count = INITIAL_COUNT;
+
+  function setVh() {
+    document.documentElement.style.setProperty('--vh', (window.innerHeight * 0.01) + 'px');
+  }
+  setVh();
+  window.addEventListener('resize', setVh);
+  window.addEventListener('orientationchange', setVh);
+
+  // ===== 채움 + 슬로싱 (RAF) =====
+  let currentY = HEART_BOTTOM;
+  let targetY  = HEART_BOTTOM;
+  let waveT = 0;
+
+  function computeTarget() {
+    const clamped = Math.max(0, Math.min(GOAL, count));
+    const pct = clamped / GOAL;
+    targetY = HEART_BOTTOM - HEART_HEIGHT * pct;
+    if (clamped >= GOAL) document.body.classList.add('complete');
+    else document.body.classList.remove('complete');
+  }
+
+  function animate() {
+    const diff = targetY - currentY;
+    if (Math.abs(diff) < 0.05) currentY = targetY;
+    else currentY += diff * 0.09;
+
+    waveT += 0.018;
+    const waveX = Math.sin(waveT) * 32;
+
+    liquidGroup.setAttribute('transform', 'translate(0 ' + currentY.toFixed(2) + ')');
+    waveSlosh.setAttribute('transform', 'translate(' + waveX.toFixed(2) + ' 0)');
+
+    requestAnimationFrame(animate);
+  }
+  requestAnimationFrame(animate);
+
+  function save() {
+    try { localStorage.setItem(STORAGE_KEY, String(count)); } catch (e) {}
+  }
+
+  function bounceHeart() {
+    heartBounce.classList.remove('bouncing');
+    void heartBounce.getBoundingClientRect();
+    heartBounce.classList.add('bouncing');
+  }
+
+  // 말풍선 — 화면 전체 랜덤 위치
+  function showBubble() {
+    const i = Math.floor(Math.random() * 7) + 1;
+    const bubble = document.createElement('div');
+    bubble.className = 'bubble';
+
+    const xPct = 8 + Math.random() * 78;
+    const yPct = 18 + Math.random() * 58;
+    bubble.style.left = xPct + '%';
+    bubble.style.top  = yPct + '%';
+
+    const dx = (Math.random() - 0.5) * 100;
+    const dy = -90 - Math.random() * 80;
+    const rot = (Math.random() - 0.5) * 16;
+    bubble.style.setProperty('--dx', dx + 'px');
+    bubble.style.setProperty('--dy', dy + 'px');
+    bubble.style.setProperty('--rot', rot + 'deg');
+
+    const img = document.createElement('img');
+    img.src = '추가필요자료/love_random' + i + '.svg';
+    img.alt = '';
+    bubble.appendChild(img);
+
+    bubbleContainer.appendChild(bubble);
+    setTimeout(() => bubble.remove(), 2300);
+  }
+
+  function add(n) {
+    const before = count;
+    count = Math.max(0, Math.min(GOAL, count + n));
+    if (count !== before) {
+      save();
+      computeTarget();
+      if (n > 0) {
+        bounceHeart();
+        showBubble();
+      } else if (n < 0) {
+        bounceHeart();
+      }
+    }
+  }
+
+  function reset() {
+    if (confirm('정말 초기화하시겠습니까?')) {
+      count = INITIAL_COUNT;
+      save();
+      computeTarget();
+    }
+  }
+
+  function toggleFullscreen() {
+    if (!document.fullscreenElement) {
+      document.documentElement.requestFullscreen().catch(() => {});
+    } else {
+      document.exitFullscreen().catch(() => {});
+    }
+  }
+
+  document.addEventListener('keydown', (e) => {
+    if (e.code === 'Space' || e.key === ' ') { e.preventDefault(); add(1); }
+    else if (e.key === 'ArrowUp')   { e.preventDefault(); add(e.shiftKey ? 10 : 1); }
+    else if (e.key === 'ArrowDown') { e.preventDefault(); add(e.shiftKey ? -10 : -1); }
+    else if (e.key === 'r' || e.key === 'R') { reset(); }
+    else if (e.key === 'f' || e.key === 'F') { toggleFullscreen(); }
+  });
+
+  // 화면 어디든 탭 → +1 (단축키 영역 제외)
+  document.body.addEventListener('click', (e) => {
+    if (e.target.closest('.help-toggle, .help')) return;
+    add(1);
+  });
+
+  // 단축키 토글
+  const helpToggle = document.getElementById('helpToggle');
+  const helpEl = document.getElementById('help');
+  function toggleHelp(e) {
+    if (e) e.stopPropagation();
+    const isOpen = document.body.classList.toggle('help-open');
+    helpToggle.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+  }
+  helpToggle.addEventListener('click', toggleHelp);
+  helpEl.addEventListener('click', (e) => e.stopPropagation());
+
+  // 떠다니는 하트
+  function spawnBgHearts() {
+    const N = 14;
+    for (let i = 0; i < N; i++) {
+      const wrap = document.createElement('div');
+      wrap.className = 'bg-heart';
+      wrap.style.left = (Math.random() * 100) + '%';
+      wrap.style.setProperty('--size', (28 + Math.random() * 60) + 'px');
+      wrap.style.setProperty('--duration', (12 + Math.random() * 14) + 's');
+      wrap.style.setProperty('--delay', (-Math.random() * 24) + 's');
+      wrap.innerHTML = '<svg viewBox="0 0 143.3 136.52"><use href="#bgHeartSym"/></svg>';
+      bgHearts.appendChild(wrap);
+    }
+  }
+
+  spawnBgHearts();
+  computeTarget();
+</script>
+
+</body>
+</html>

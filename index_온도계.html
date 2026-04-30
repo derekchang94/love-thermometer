@@ -243,39 +243,51 @@
     bottom: calc(2vh + env(safe-area-inset-bottom));
     transform: translateY(calc(100% + 4vh));
     transform-origin: bottom left;
-    display: flex;
-    flex-direction: column;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
     gap: 0.45rem;
     background: rgba(255, 255, 255, 0.97);
     border: 1px solid rgba(2, 8, 26, 0.12);
-    padding: 1rem 1.2rem;
+    padding: 0.8rem;
     border-radius: 1rem;
-    font-size: clamp(0.72rem, 2.6vw, 0.85rem);
-    color: var(--ink-soft);
+    color: var(--ink);
     box-shadow: 0 12px 30px rgba(2, 8, 26, 0.15);
     transition: transform 0.35s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.25s ease;
     backdrop-filter: blur(10px);
     opacity: 0;
     pointer-events: none;
     z-index: 9;
-    max-width: 70vw;
+    width: min(320px, 82vw);
+    max-width: 82vw;
   }
   body.help-open .help {
     transform: translateY(calc(-100% - 0.6rem));
     opacity: 1;
     pointer-events: auto;
   }
-  .help kbd {
-    display: inline-block;
-    background: var(--ink);
-    color: #fff;
-    border-radius: 0.4rem;
-    padding: 0.18rem 0.5rem;
+  .help-btn {
+    background: #fff;
+    border: 1px solid rgba(2, 8, 26, 0.12);
+    color: var(--ink);
     font-family: inherit;
     font-weight: 700;
-    margin: 0 0.15rem;
-    font-size: 0.85em;
+    font-size: clamp(0.8rem, 3vw, 0.95rem);
+    padding: 0.6rem 0.4rem;
+    border-radius: 0.6rem;
+    cursor: pointer;
+    transition: transform 0.08s ease, background 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
+    -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
   }
+  .help-btn:active {
+    transform: scale(0.94);
+    background: var(--pink);
+    color: #fff;
+    box-shadow: 0 4px 12px rgba(255, 70, 119, 0.35);
+  }
+  .help-btn.plus { color: var(--pink-deep); border-color: rgba(230, 53, 102, 0.35); }
+  .help-btn.minus { color: var(--ink-soft); }
+  .help-btn.wide { grid-column: span 2; }
 </style>
 </head>
 <body>
@@ -366,16 +378,17 @@
 <!-- 말풍선 -->
 <div class="bubbles" id="bubbleContainer"></div>
 
-<!-- 단축키 -->
+<!-- 컨트롤 -->
 <div class="help" id="help">
-  <span><kbd>Space</kbd> / <kbd>↑</kbd> +1</span>
-  <span><kbd>Shift</kbd>+<kbd>↑</kbd> +10</span>
-  <span><kbd>↓</kbd> -1</span>
-  <span><kbd>R</kbd> 초기화</span>
-  <span><kbd>F</kbd> 전체화면</span>
+  <button class="help-btn minus" data-action="sub10" type="button">-10</button>
+  <button class="help-btn minus" data-action="sub1" type="button">-1</button>
+  <button class="help-btn plus" data-action="add1" type="button">+1</button>
+  <button class="help-btn plus" data-action="add10" type="button">+10</button>
+  <button class="help-btn wide" data-action="reset" type="button">초기화</button>
+  <button class="help-btn wide" data-action="fullscreen" type="button">전체화면</button>
 </div>
-<button class="help-toggle" id="helpToggle" aria-label="단축키 보기" aria-expanded="false">
-  <span>단축키</span><span class="arrow">▴</span>
+<button class="help-toggle" id="helpToggle" aria-label="컨트롤 열기" aria-expanded="false">
+  <span>컨트롤</span><span class="arrow">▴</span>
 </button>
 
 <script>
@@ -492,10 +505,20 @@
   }
 
   function toggleFullscreen() {
-    if (!document.fullscreenElement) {
-      document.documentElement.requestFullscreen().catch(() => {});
+    const elem = document.documentElement;
+    const isFs = document.fullscreenElement || document.webkitFullscreenElement;
+    if (!isFs) {
+      const req = elem.requestFullscreen || elem.webkitRequestFullscreen || elem.webkitEnterFullscreen;
+      if (req) {
+        const result = req.call(elem);
+        if (result && typeof result.catch === 'function') result.catch(() => {});
+      }
     } else {
-      document.exitFullscreen().catch(() => {});
+      const exit = document.exitFullscreen || document.webkitExitFullscreen;
+      if (exit) {
+        const result = exit.call(document);
+        if (result && typeof result.catch === 'function') result.catch(() => {});
+      }
     }
   }
 
@@ -522,7 +545,19 @@
     helpToggle.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
   }
   helpToggle.addEventListener('click', toggleHelp);
-  helpEl.addEventListener('click', (e) => e.stopPropagation());
+  helpEl.addEventListener('click', (e) => {
+    e.stopPropagation();
+    const btn = e.target.closest('.help-btn');
+    if (!btn) return;
+    switch (btn.dataset.action) {
+      case 'add1':       add(1); break;
+      case 'add10':      add(10); break;
+      case 'sub1':       add(-1); break;
+      case 'sub10':      add(-10); break;
+      case 'reset':      reset(); break;
+      case 'fullscreen': toggleFullscreen(); break;
+    }
+  });
 
   // 떠다니는 하트
   function spawnBgHearts() {
